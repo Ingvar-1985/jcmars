@@ -1,0 +1,36 @@
+name: Build VST3 Plugin
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch: # Дозволяє запускати збірку вручну кнопкою в GitHub
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      # 1. Завантажуємо код та сабмодулі (важливо для JUCE / VST3 SDK)
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # 2. Генеруємо файли проекту через CMake
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      # 3. Компілюємо проект у Release-версії
+      - name: Build VST3
+        run: cmake --build build --config Release
+
+      # 4. Завантажуємо готовий .vst3 файл у результати збірки
+      - name: Upload VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyPlugin-Windows-VST3
+          # Вкажіть правильний шлях до вашого .vst3 бандлу (нижче типовий шлях для JUCE)
+          path: build/*_artefacts/Release/VST3/*.vst3
+          
